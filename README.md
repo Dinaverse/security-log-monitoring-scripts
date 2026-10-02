@@ -1,6 +1,6 @@
-# 🛡️ Cybersecurity Lab Automation
+# Security Log Monitoring Scripts
 
-> *Autonomous AI agents, security analytics scripts, and MCP bridge integration for automated log monitoring, network reconnaissance, and security analysis.*
+> Scripts and a small MCP bridge for log monitoring, network reconnaissance, and security analysis in the lab.
 
 ---
 
