@@ -194,3 +194,7 @@ tail -f logs/agents.log
 ---
 
 *Autonomous security operations — agents monitoring, analyzing, and defending locally.*
+
+## License
+
+See [LICENSING.md](LICENSING.md) for the exact licensing scope and exclusions.
