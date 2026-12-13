@@ -1,0 +1,72 @@
+name: Python AST Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Python ${{ matrix.python-version }} — AST validation
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate tracked Python source without importing or executing it
+        run: |
+          python - <<'PY'
+          import ast
+          import subprocess
+          from pathlib import Path
+
+          pseudocode = Path("analytics/programming_exercises/revision_intra.py")
+          if not pseudocode.is_file():
+              raise SystemExit(f"Expected pseudocode file is missing: {pseudocode}")
+
+          raw_paths = subprocess.check_output(
+              ["git", "ls-files", "-z", "--", "*.py"]
+          )
+          paths = [
+              Path(raw.decode("utf-8"))
+              for raw in raw_paths.split(b"\0")
+              if raw
+          ]
+          if not paths:
+              raise SystemExit("No tracked Python files found")
+
+          skipped = [path for path in paths if path == pseudocode]
+          if len(skipped) != 1:
+              raise SystemExit(
+                  "Expected exactly one tracked pseudocode file to exclude"
+              )
+
+          validated = 0
+          for path in paths:
+              if path == pseudocode:
+                  print(f"SKIP (French pseudocode, not Python): {path}")
+                  continue
+              ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+              print(f"OK: {path}")
+              validated += 1
+
+          if validated != 29:
+              raise SystemExit(
+                  f"Expected 29 Python files to validate; found {validated}"
+              )
+          print(f"Validated {validated} tracked Python file(s).")
+          PY
